@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "kind": "check",
+  "id": "test-local",
+  "name": "test",
+  "headSha": "def5678a17c9d5e0b2f3a17c9d5e0b2f3a17c9d5",
+  "producer": "local-agent",
+  "status": "pass",
+  "exitCode": 0,
+  "observedAt": "2026-01-02T03:00:00Z"
+}

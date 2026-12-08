@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "kind": "review",
+  "id": "review-distinct",
+  "reviewer": "Independent reviewer",
+  "provider": "anthropic",
+  "model": "claude",
+  "headSha": "def5678a17c9d5e0b2f3a17c9d5e0b2f3a17c9d5",
+  "producer": "reviewer-ci",
+  "verdict": "approve",
+  "summary": "The verification receipts cover the changed behavior.",
+  "observedAt": "2026-01-02T03:10:00Z",
+  "findings": [{ "severity": "note", "message": "All changed checks are covered." }]
+}

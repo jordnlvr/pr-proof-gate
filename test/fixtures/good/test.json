@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "kind": "check",
+  "id": "test-main",
+  "name": "test",
+  "headSha": "def5678a17c9d5e0b2f3a17c9d5e0b2f3a17c9d5",
+  "producer": "github-actions",
+  "status": "pass",
+  "command": "npm test",
+  "exitCode": 0,
+  "durationMs": 250,
+  "observedAt": "2026-01-02T03:00:00Z"
+}
