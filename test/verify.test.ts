@@ -312,7 +312,8 @@ test("CLI help, version, and init produce usable output without replacing an exi
   const help = command(["--help"]);
   assert.equal(help.status, 0);
   assert.match(help.stdout, /pr-proof-gate verify/);
-  assert.equal(command(["--version"]).stdout.trim(), "0.1.0");
+  const pkgVersion = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version as string;
+  assert.equal(command(["--version"]).stdout.trim(), pkgVersion);
 
   const out = join(dir, "new");
   assert.equal(command(["init", "--out", out]).status, 0);
