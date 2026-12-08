@@ -11,7 +11,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/jordnlvr/pr-proof-gate.git"
+    "url": "git+https://github.com/jordnlvr/pr-proof-gate.git"
   },
   "keywords": [
     "ci",
@@ -25,7 +25,7 @@
     "cli"
   ],
   "bin": {
-    "pr-proof-gate": "./dist/cli.js"
+    "pr-proof-gate": "dist/cli.js"
   },
   "exports": {
     ".": {
