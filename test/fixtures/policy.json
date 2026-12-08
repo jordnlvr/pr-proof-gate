@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "name": "Fixture proof policy",
+  "requiredChecks": [
+    { "name": "test" },
+    { "name": "build" }
+  ],
+  "trustedProducers": ["github-actions", "reviewer-ci"],
+  "maxAgeMinutes": 60
+}
