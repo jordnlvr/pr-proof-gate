@@ -1,0 +1,70 @@
+name: PR Proof Gate
+description: Verify that required checks and reviews belong to the target commit.
+inputs:
+  head:
+    description: Target commit SHA or Git ref.
+    default: ${{ github.event.pull_request.head.sha || github.sha }}
+  policy:
+    description: Path to the proof policy JSON file.
+    default: ./proof-policy.json
+  receipts:
+    description: Directory containing proof receipts.
+    default: ./receipts
+  builder-provider:
+    description: Builder provider for cross-provider review.
+    required: false
+  html-report:
+    description: Output path for the offline HTML report.
+    default: pr-proof-report.html
+  node-version:
+    description: Node.js version used by the verifier.
+    default: '22'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Build the verifier from this action revision
+      shell: bash
+      run: |
+        npm --prefix "$GITHUB_ACTION_PATH" ci --ignore-scripts
+        npm --prefix "$GITHUB_ACTION_PATH" run build
+
+    - name: Verify commit receipts
+      id: verify
+      shell: bash
+      env:
+        PROOF_HEAD: ${{ inputs.head }}
+        PROOF_POLICY: ${{ inputs.policy }}
+        PROOF_RECEIPTS: ${{ inputs.receipts }}
+        PROOF_BUILDER: ${{ inputs.builder-provider }}
+        PROOF_HTML: ${{ inputs.html-report }}
+      run: |
+        args=(verify --head "$PROOF_HEAD" --policy "$PROOF_POLICY" --receipts "$PROOF_RECEIPTS" --step-summary --html "$PROOF_HTML")
+        if [[ -n "$PROOF_BUILDER" ]]; then
+          args+=(--builder-provider "$PROOF_BUILDER")
+        fi
+
+        exit_code=0
+        node "$GITHUB_ACTION_PATH/dist/cli.js" "${args[@]}" || exit_code=$?
+        printf 'exit-code=%s\n' "$exit_code" >> "$GITHUB_OUTPUT"
+        if [[ "$exit_code" != 2 && -f "$PROOF_HTML" ]]; then
+          printf 'html-present=true\n' >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Upload the proof report
+      if: ${{ steps.verify.outputs.html-present == 'true' }}
+      uses: actions/upload-artifact@v4
+      continue-on-error: true
+      with:
+        name: pr-proof-report
+        path: ${{ inputs.html-report }}
+
+    - name: Return the verifier status
+      if: ${{ always() && steps.verify.outputs.exit-code != '' }}
+      shell: bash
+      env:
+        PROOF_EXIT: ${{ steps.verify.outputs.exit-code }}
+      run: exit "$PROOF_EXIT"
