@@ -1,0 +1,55 @@
+{
+  "name": "@jordnlvr/pr-proof-gate",
+  "version": "0.1.0",
+  "description": "Deterministic PR proof gate CLI and GitHub Action — verifies commit-bound test, build, and cross-model review receipts so amended commits never slip past stale checks.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Kelly Seale <kelly@kellyseale.com>",
+  "homepage": "https://github.com/jordnlvr/pr-proof-gate#readme",
+  "bugs": {
+    "url": "https://github.com/jordnlvr/pr-proof-gate/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jordnlvr/pr-proof-gate.git"
+  },
+  "keywords": [
+    "ci",
+    "pull-request",
+    "verification",
+    "ai-agents",
+    "code-review",
+    "receipts",
+    "github-actions",
+    "developer-tools",
+    "cli"
+  ],
+  "bin": {
+    "pr-proof-gate": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "skills",
+    "action.yml",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}
