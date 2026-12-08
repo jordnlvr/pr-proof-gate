@@ -7,7 +7,7 @@ PR Proof Gate compares each required check and review receipt with the commit yo
 ```text
 Before rerun                                          After rerun on f9e8d7c
 FAIL · HEAD f9e8d7c · 0/1 required checks passed        PASS · HEAD f9e8d7c · 1/1 required checks passed
-- [stale-sha] test · expected HEAD f9e8d7c, receipt a1b2c3d · receipts/test.json
+- [stale-sha] test · expected HEAD f9e8d7c, receipt a1b2c3d · test.json
 ```
 
 The rerun produces a new `test` receipt for `f9e8d7c`. The HTML and Markdown reports show both full SHAs when they differ.

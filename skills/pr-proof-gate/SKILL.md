@@ -8,7 +8,7 @@ description: Verify commit-bound check and review receipts before opening or mer
 1. Identify the exact SHA you intend to open or merge. Use `git rev-parse HEAD` for your local tip, or the PR head SHA when verifying a remote PR. Check that the local tip and remote PR head agree when both matter.
 2. Read `proof-policy.json` for required checks, accepted producers, receipt age limits, and blocking review rules. Run each required check on the target commit and collect its version 1 JSON receipt in `./receipts`. A receipt's `headSha` must identify the commit the producer actually checked.
 3. If the policy requires independent review, get a review receipt on the same SHA from an allowed producer. When a distinct provider is required, use a reviewer from a different provider. Pass your builder provider with `--builder-provider <provider>` if it is supplied by the workflow.
-4. Run the gate from the repository root with Node.js 22 or newer:
+4. Run the gate from the repository root using Node.js 22 or newer.
 
    ```sh
    npx --yes @jordnlvr/pr-proof-gate@0.1.0 verify --head HEAD --policy ./proof-policy.json --receipts ./receipts
