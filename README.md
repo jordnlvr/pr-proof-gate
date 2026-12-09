@@ -4,13 +4,30 @@ Tests passed on commit `a1b2c3d`. Then an agent amended one line to commit `f9e8
 
 PR Proof Gate compares each required check and review receipt with the commit you intend to merge. The report shows the SHA that ran, the SHA you asked for, and which producer supplied the evidence.
 
-```text
-Before rerun                                          After rerun on f9e8d7c
-FAIL · HEAD f9e8d7c · 0/1 required checks passed        PASS · HEAD f9e8d7c · 1/1 required checks passed
-- [stale-sha] test · expected HEAD f9e8d7c, receipt a1b2c3d · test.json
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/proof-report-light.png">
+  <img src="assets/proof-report-dark.png" alt="Two PR Proof Gate HTML reports for the same HEAD 96a524a. Left: after git commit --amend, the test receipt still points at 81aa54a, so the gate fails with a stale-sha reason and exit code 1. Right: after the tests rerun on 96a524a, the new receipt matches HEAD and the gate passes with exit code 0. Below: the matching terminal output.">
+</picture>
+
+A real run on a scratch repository with v0.1.1. The rerun produces a new `test` receipt for the amended commit. The HTML and Markdown reports show both full SHAs when they differ.
+
+## Try it in 60 seconds
+
+No account, token, or install. You need Node.js 22+ and Git. Paste this into a POSIX shell (macOS, Linux, Git Bash, or WSL):
+
+```sh
+mkdir proof-demo && cd proof-demo && git init -q
+g() { git -c user.name=demo -c user.email=demo@example.com "$@"; }
+g commit -q --allow-empty -m "add feature"
+echo '{"schemaVersion":1,"requiredChecks":[{"name":"test"}]}' > proof-policy.json
+mkdir receipts && printf '{"schemaVersion":1,"kind":"check","id":"test-1","name":"test","headSha":"%s","producer":"local","status":"pass","observedAt":"%s"}\n' \
+  "$(git rev-parse HEAD)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > receipts/test.json
+npx --yes @jordnlvr/pr-proof-gate@0.1.1 verify --head HEAD --policy proof-policy.json --receipts receipts   # PASS, exit 0
+g commit -q --amend --allow-empty -m "add feature (amended)"
+npx --yes @jordnlvr/pr-proof-gate@0.1.1 verify --head HEAD --policy proof-policy.json --receipts receipts   # FAIL, exit 1: stale-sha
 ```
 
-The rerun produces a new `test` receipt for `f9e8d7c`. The HTML and Markdown reports show both full SHAs when they differ.
+The receipt names the first commit. After the amend, HEAD has a new SHA, so the same green receipt no longer counts.
 
 ## Run it
 
@@ -87,6 +104,17 @@ jobs:
 ```
 
 The action defaults to the PR head SHA (or `github.sha` on other events) and Node 22. Override them with `head` and `node-version`. It appends the Markdown to the job summary and uploads `pr-proof-report.html` as the `pr-proof-report` artifact when generated, including on a verification failure. Set `html-report` to choose another output path and `builder-provider` to supply the builder's provider.
+
+### Trust boundary
+
+PR Proof Gate checks that receipts are bound to the exact commit. It does not prove who wrote them. Receipts are plain JSON and are not signed. The gate accepts a receipt when its `headSha` matches HEAD, its `producer` string is on the policy's allowlist, it is recent enough, and it reports `pass`. Anything that can write to the receipts directory or edit the policy can satisfy the gate.
+
+So the gate is only as strong as the workflow around it:
+
+- **Protect `proof-policy.json`.** Read it from the base branch or a path covered by CODEOWNERS and branch protection. A PR must not be able to loosen its own policy.
+- **Write receipts only from steps you trust.** Have CI or workflow steps create receipts from the real result of each run. Do not accept receipt files committed in the PR.
+- **Keep privileged receipt generation away from untrusted code.** Fork PR code, including its tests, can write any file in the job it runs in. Run it without secrets. Build receipts in a separate job that never checks out or runs PR code (for example, a `workflow_run` job), and base them on the job's real result, such as its check run conclusion from the GitHub API, not on files the PR job left behind.
+- **Treat `producer` as a label, not an identity.** `trustedProducers` matches names. It cannot tell a real `github-actions` receipt from a forged one.
 
 ## Agent skill
 
