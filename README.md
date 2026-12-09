@@ -34,7 +34,7 @@ The receipt names the first commit. After the amend, HEAD has a new SHA, so the 
 With Node.js 22 or later, run this from the checkout containing your policy and receipts.
 
 ```sh
-npx --yes @jordnlvr/pr-proof-gate@0.1.0 verify --head HEAD --policy ./proof-policy.json --receipts ./receipts
+npx --yes @jordnlvr/pr-proof-gate@0.1.1 verify --head HEAD --policy ./proof-policy.json --receipts ./receipts
 ```
 
 `--head` also accepts an explicit SHA or Git ref. Use `--json` for machine output, `--md report.md` for a PR comment, `--html report.html` for a self-contained offline report, or `--step-summary` to append Markdown in GitHub Actions.
@@ -96,7 +96,7 @@ jobs:
 
       # Run your check and review producers here and write their JSON to ./receipts.
 
-      - uses: jordnlvr/pr-proof-gate@v0.1.0
+      - uses: jordnlvr/pr-proof-gate@v0.1.1
         if: ${{ !cancelled() }}
         with:
           policy: ./proof-policy.json
